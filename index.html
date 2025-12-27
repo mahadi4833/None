@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Viewer Pro</title>
+    <style>
+        /* === COLOR VARIABLES === */
+        :root {
+            --bg-body: #f0f2f5;
+            --bg-box: #ffffff;
+            --text-main: #333;
+            --text-sec: #666;
+            --input-bg: #ffffff;
+            --input-border: #ddd;
+            --primary: #6c5ce7;
+            --primary-hover: #5a4bcf;
+            --accent: #a29bfe;
+            --btn-text: #fff;
+            --footer-border: #eee;
+        }
+
+        /* Dark Mode Colors */
+        body.dark-mode {
+            --bg-body: #1e1e2e;
+            --bg-box: #2d2d44;
+            --text-main: #e0e0e0;
+            --text-sec: #aaa;
+            --input-bg: #1e1e2e;
+            --input-border: #444;
+            --btn-text: #fff;
+            --footer-border: #444;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            transition: 0.3s;
+        }
+
+        .box {
+            background: var(--bg-box);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            width: 320px;
+            text-align: center;
+            border: 1px solid var(--footer-border);
+        }
+
+        /* Header Layout */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        h3 { color: var(--primary); margin: 0; }
+        
+        /* Toggle Button Style */
+        .theme-btn {
+            background: transparent;
+            border: 1px solid var(--input-border);
+            color: var(--text-main);
+            font-size: 14px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 20px;
+            width: auto;
+            margin: 0;
+        }
+        .theme-btn:hover { background: var(--input-border); }
+
+        /* Inputs */
+        input, textarea {
+            width: 92%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        /* Main Email Display */
+        #emailDisplay {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            font-weight: bold;
+            border: none;
+            font-size: 15px;
+            padding: 12px;
+            box-shadow: 0 4px 10px rgba(108, 92, 231, 0.2);
+        }
+        #emailDisplay::placeholder { color: #eee; }
+
+        /* Buttons */
+        button {
+            padding: 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-top: 5px;
+            width: 100%;
+            transition: 0.2s;
+        }
+        button:active { transform: scale(0.98); }
+
+        .btn-main { background: var(--primary); color: white; font-size: 16px; margin-bottom: 5px; }
+        .btn-main:hover { background: var(--primary-hover); }
+
+        .btn-prev { background: var(--input-bg); border: 2px solid var(--input-border); color: var(--text-sec); margin-bottom: 15px; }
+        .btn-prev:hover { opacity: 0.8; }
+
+        .btn-copy { background: #dfe6e9; color: #2d3436; margin-bottom: 10px; }
+        .btn-copy:hover { background: #b2bec3; }
+
+        /* Settings Button */
+        .btn-settings {
+            background: #2d3436;
+            color: white;
+            margin-top: 15px;
+            padding: 12px;
+        }
+
+        /* Settings Panel */
+        #settings {
+            display: none;
+            margin-top: 15px;
+            text-align: left;
+            background: var(--bg-body);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--input-border);
+        }
+        
+        .footer { margin-top: 20px; font-size: 11px; color: var(--text-sec); border-top: 1px solid var(--footer-border); padding-top: 10px;}
+        .footer a { text-decoration: none; color: var(--primary); font-weight: bold; }
+        
+        label { font-size: 11px; font-weight: bold; color: var(--text-sec); display: block; margin-top: 5px;}
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <div class="header">
+        <h3>Email Viewer Pro</h3>
+        <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙 Mode</button>
+    </div>
+    
+    <input type="text" id="emailDisplay" readonly placeholder="No Emails Loaded">
+    <div id="counter" style="font-size:12px; color:var(--text-sec); margin-bottom:15px;">0 / 0</div>
+
+    <button class="btn-main" onclick="copyAndNext()">Copy & Next ➔</button>
+    <button class="btn-prev" onclick="prevItem()">Previous</button>
+
+    <hr style="border:0; border-top:1px dashed var(--input-border); margin: 15px 0;">
+
+    <input type="text" id="passDisplay" readonly placeholder="Password will appear here">
+    <button class="btn-copy" onclick="copyTo('passDisplay')">Copy Password</button>
+
+    <input type="text" id="linkDisplay" readonly placeholder="Link will appear here">
+    <button class="btn-copy" onclick="copyTo('linkDisplay')">Copy Link</button>
+    
+    <button class="btn-settings" onclick="toggleSettings()">⚙️ Setup Data / Add Emails</button>
+
+    <div id="settings">
+        <label>Fixed Password:</label>
+        <input type="text" id="inPass" placeholder="Enter Password">
+        
+        <label>Fixed Link:</label>
+        <input type="text" id="inLink" placeholder="Enter Link">
+        
+        <label>Paste Emails (Auto-Clean):</label>
+        <textarea id="inEmails" style="height:80px" placeholder="email@gmail.com|pass123"></textarea>
+        
+        <button class="btn-main" style="background:#00b894; margin-top:10px;" onclick="saveData()">Save & Load</button>
+        <button class="btn-main" style="background:#d63031;" onclick="resetData()">Reset All</button>
+    </div>
+
+    <div class="footer">Developed by <!--<a href="https://www.facebook.com/ieee.ibrahim" target="_blank">Md Ibrahim Hossain</a>-->😉</div>
+</div>
+
+<script>
+    let emails = [], currentIndex = 0;
+    let common = { pass: "", link: "" };
+
+    window.onload = () => {
+        // Load Data
+        if(localStorage.getItem('my_emails')) emails = JSON.parse(localStorage.getItem('my_emails'));
+        if(localStorage.getItem('my_common')) common = JSON.parse(localStorage.getItem('my_common'));
+        if(localStorage.getItem('my_index')) currentIndex = parseInt(localStorage.getItem('my_index'));
+        
+        // Load Theme
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            document.getElementById('themeBtn').innerText = '☀️ Mode';
+        }
+
+        updateUI();
+        
+        // Fill settings inputs
+        document.getElementById('inPass').value = common.pass || "";
+        document.getElementById('inLink').value = common.link || "";
+    };
+
+    // === THEME TOGGLE FUNCTION ===
+    function toggleTheme() {
+        const body = document.body;
+        const btn = document.getElementById('themeBtn');
+        
+        body.classList.toggle('dark-mode');
+        
+        if (body.classList.contains('dark-mode')) {
+            localStorage.setItem('theme', 'dark');
+            btn.innerText = '☀️ Mode';
+        } else {
+            localStorage.setItem('theme', 'light');
+            btn.innerText = '🌙 Mode';
+        }
+    }
+
+    function updateUI() {
+        document.getElementById('passDisplay').value = common.pass || "";
+        document.getElementById('linkDisplay').value = common.link || "";
+        
+        if(emails.length > 0 && currentIndex < emails.length) {
+            document.getElementById('emailDisplay').value = emails[currentIndex];
+            document.getElementById('counter').innerText = "Email: " + (currentIndex + 1) + " / " + emails.length;
+        } else {
+            document.getElementById('emailDisplay').value = "No Emails";
+            document.getElementById('counter').innerText = "0 / 0";
+        }
+    }
+
+    function copyAndNext() {
+        if(emails.length === 0) return;
+        
+        let el = document.getElementById('emailDisplay');
+        el.select(); 
+        el.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(el.value);
+        
+        if(currentIndex < emails.length - 1) {
+            currentIndex++;
+            localStorage.setItem('my_index', currentIndex);
+            updateUI();
+        } else { 
+            alert("All Done!"); 
+        }
+    }
+
+    function prevItem() {
+        if(currentIndex > 0) { 
+            currentIndex--; 
+            localStorage.setItem('my_index', currentIndex); 
+            updateUI(); 
+        }
+    }
+
+    function copyTo(id) {
+        let el = document.getElementById(id);
+        if(el.value) { 
+            el.select(); 
+            el.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(el.value); 
+        }
+    }
+
+    function toggleSettings() {
+        let s = document.getElementById('settings');
+        s.style.display = s.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function saveData() {
+        common.pass = document.getElementById('inPass').value;
+        common.link = document.getElementById('inLink').value;
+        let raw = document.getElementById('inEmails').value;
+        
+        if(raw.trim()) {
+            emails = raw.split(/\n/).map(e => e.split(/[|:]/)[0].trim()).filter(e => e);
+            currentIndex = 0;
+        }
+        
+        localStorage.setItem('my_common', JSON.stringify(common));
+        localStorage.setItem('my_emails', JSON.stringify(emails));
+        localStorage.setItem('my_index', currentIndex);
+        
+        alert("Saved " + emails.length + " emails!");
+        toggleSettings();
+        updateUI();
+    }
+
+    function resetData() {
+        if(confirm("Reset everything?")) { 
+            localStorage.clear(); 
+            location.reload(); 
+        }
+    }
+</script>
+
+</body>
+</html>
